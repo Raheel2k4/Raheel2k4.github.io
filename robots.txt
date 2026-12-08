@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://raheel2k4.github.io/sitemap.xml

@@ -1,160 +1,76 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<!doctype html>
+<html lang="en" data-default-theme="system" data-accent-a="#c2005a" data-accent-b="#8200c8">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Portfolio — Cybersecurity</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self' https://formspree.io https://*.goatcounter.com; form-action 'self' https://formspree.io; frame-src 'none'; object-src 'none'; base-uri 'none'; manifest-src 'self'; worker-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#08070f">
+<!-- META:START -->
+<title>Muhammad Raheel Nawaz — Mobile, Web &amp; Security</title>
+<meta name="description" content="Portfolio of Muhammad Raheel Nawaz: mobile app development, web app development and cybersecurity.">
+<meta name="author" content="Muhammad Raheel Nawaz">
+<link rel="canonical" href="https://raheel2k4.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Muhammad Raheel Nawaz">
+<meta property="og:title" content="Muhammad Raheel Nawaz — Mobile, Web &amp; Security">
+<meta property="og:description" content="Portfolio of Muhammad Raheel Nawaz: mobile app development, web app development and cybersecurity.">
+<meta property="og:url" content="https://raheel2k4.github.io/">
+<meta property="og:image" content="https://raheel2k4.github.io/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Muhammad Raheel Nawaz — portfolio">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Muhammad Raheel Nawaz — Mobile, Web &amp; Security">
+<meta name="twitter:description" content="Portfolio of Muhammad Raheel Nawaz: mobile app development, web app development and cybersecurity.">
+<meta name="twitter:image" content="https://raheel2k4.github.io/assets/img/og.png">
+<link rel="preload" href="data/site.json?v=1" as="fetch" crossorigin="anonymous">
+<!-- META:END -->
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<script src="assets/js/theme-init.js"></script>
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/shared.js" defer></script>
+<script src="assets/js/site.js" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<div class="bg" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
-  <!-- Animated wave canvas background -->
-  <canvas id="wave-canvas"></canvas>
-
-  <!-- Theme toggle -->
-  <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
-    <span class="toggle-icon sun">☀</span>
-    <span class="toggle-icon moon">☽</span>
-  </button>
-
-  <!-- Navigation -->
-  <nav id="navbar">
-    <a class="nav-brand" href="#hero">
-      <span id="nav-initials">A.C</span>
-    </a>
-    <div class="nav-center">
-      <a href="#about">About</a>
-      <a href="#skills">Skills</a>
-      <a href="#projects">Projects</a>
-      <a href="#blog">Writeups</a>
-      <a href="#contact">Contact</a>
+<header class="nav" id="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#home" id="brand" aria-label="Home"><span class="brand-mark" id="brandMark">RN</span><span class="brand-name" id="brandName"></span></a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary"><ul id="navList"></ul></nav>
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to light theme"></button>
+      <button class="icon-btn nav-burger" id="navBurger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"></button>
     </div>
-    <div class="nav-availability">
-      <span class="avail-dot"></span>
-      <span id="nav-status">Open to work</span>
-    </div>
-  </nav>
+  </div>
+</header>
 
-  <!-- HERO -->
-  <section id="hero">
-    <div class="hero-inner">
-      <div class="hero-label" data-reveal>Security Researcher</div>
-      <h1 class="hero-name" data-reveal id="hero-name">Alex Chen</h1>
-      <p class="hero-tagline" data-reveal id="hero-tagline">
-        I find what others miss — vulnerabilities, threats, and the truth behind your attack surface.
-      </p>
-      <div class="hero-actions" data-reveal>
-        <a href="#projects" class="cta-main">See my work</a>
-        <a href="#contact" class="cta-ghost">Let's talk</a>
-      </div>
-    </div>
-    <div class="hero-scroll-hint">
-      <span>scroll</span>
-      <div class="scroll-line"></div>
-    </div>
-  </section>
+<main id="main" tabindex="-1">
+  <div class="boot" id="boot" role="status"><span class="boot-ring"></span><span class="sr-only">Loading portfolio…</span></div>
+  <noscript><p class="noscript">This portfolio needs JavaScript enabled to display its content.</p></noscript>
+</main>
 
-  <!-- ABOUT -->
-  <section id="about">
-    <div class="about-layout">
-      <div class="about-left" data-reveal>
-        <div class="section-eyebrow">Who I am</div>
-        <h2>Security is not a product — it's a mindset.</h2>
-      </div>
-      <div class="about-right">
-        <div class="photo-block" data-reveal>
-          <div class="photo-ring">
-            <div class="photo-inner" id="about-photo-wrap">
-              <div class="photo-placeholder-icon" id="photo-placeholder">
-                <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="40" cy="28" r="16" stroke="currentColor" stroke-width="1.5"/>
-                  <path d="M8 72 Q40 50 72 72" stroke="currentColor" stroke-width="1.5"/>
-                </svg>
-              </div>
-              <img id="about-photo" src="" alt="" style="display:none">
-            </div>
-          </div>
-          <div class="cert-stack" id="cert-stack"></div>
-        </div>
-        <div class="about-text-block" data-reveal>
-          <p id="about-bio">Loading...</p>
-          <div class="stat-row" id="stat-row">
-            <div class="stat-item"><strong id="stat-exp">—</strong><span>Years</span></div>
-            <div class="stat-item"><strong id="stat-cves">—</strong><span>CVEs</span></div>
-            <div class="stat-item"><strong id="stat-ctf">—</strong><span>CTF Wins</span></div>
-            <div class="stat-item"><strong id="stat-clients">—</strong><span>Clients</span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+<footer class="footer" id="footer"></footer>
 
-  <!-- SKILLS -->
-  <section id="skills">
-    <div class="section-head" data-reveal>
-      <div class="section-eyebrow">Capabilities</div>
-      <h2>Technical Arsenal</h2>
-    </div>
-    <div class="skills-wrap" id="skills-wrap"></div>
-  </section>
-
-  <!-- PROJECTS -->
-  <section id="projects">
-    <div class="section-head" data-reveal>
-      <div class="section-eyebrow">Work</div>
-      <h2>Selected Projects</h2>
-    </div>
-    <div class="project-filters" id="project-filters"></div>
-    <div class="projects-mosaic" id="projects-mosaic"></div>
-  </section>
-
-  <!-- BLOG -->
-  <section id="blog">
-    <div class="section-head" data-reveal>
-      <div class="section-eyebrow">Research</div>
-      <h2>Writeups & Posts</h2>
-    </div>
-    <div class="blog-river" id="blog-river"></div>
-  </section>
-
-  <!-- CONTACT -->
-  <section id="contact">
-    <div class="contact-wrap">
-      <div class="contact-left" data-reveal>
-        <div class="section-eyebrow">Get in touch</div>
-        <h2>Let's work together.</h2>
-        <p id="contact-intro">Available for engagements, consulting, and research.</p>
-        <div class="social-links" id="social-links"></div>
-      </div>
-      <form class="contact-form" id="contact-form" data-reveal>
-        <div class="field-group">
-          <input type="text" class="field-input" placeholder=" " id="cf-name" required>
-          <label class="field-label">Your name</label>
-        </div>
-        <div class="field-group">
-          <input type="email" class="field-input" placeholder=" " id="cf-email" required>
-          <label class="field-label">Email address</label>
-        </div>
-        <div class="field-group">
-          <textarea class="field-input field-textarea" placeholder=" " id="cf-msg" required></textarea>
-          <label class="field-label">Message</label>
-        </div>
-        <button type="submit" class="submit-btn">Send message <span class="btn-arrow">→</span></button>
-      </form>
-    </div>
-  </section>
-
-  <footer id="site-footer">
-    <div class="footer-inner">
-      <span id="footer-name">© 2025 Alex Chen</span>
-      <span class="footer-mid">Built with precision.</span>
-      <a href="/admin/index.html" class="footer-admin-link" tabindex="-1">·</a>
-    </div>
-  </footer>
-
-  <script src="assets/js/data.js"></script>
-  <script src="assets/js/main.js"></script>
+<dialog class="modal" id="modal" aria-labelledby="modalTitle">
+  <div class="modal-shell">
+    <button class="icon-btn modal-close" id="modalClose" type="button" aria-label="Close dialog"></button>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
