@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  var PF = window.PF, FX = window.FX, h = PF.h, icon = PF.icon;
+  var PF = window.PF, FX = window.FX, ART = window.ART, h = PF.h, icon = PF.icon;
   var root = document.documentElement;
   var reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
   var fineMQ = window.matchMedia('(hover: hover) and (pointer: fine)');
@@ -59,11 +59,28 @@
     if (!a) return PF.fmtDate(b);
     return PF.fmtDate(a) + ' – ' + (b ? PF.fmtDate(b) : 'Present');
   }
-  function section(id, title, content) {
-    return h('section', { id: id, class: 'section', 'aria-labelledby': id + '-title' },
+  var PLATES = { about: 'user', expertise: 'layers', skills: 'cpu', projects: 'code', journey: 'briefcase', certifications: 'award', writeups: 'pen', contact: 'send' };
+  function section(id, title, content, cls) {
+    return h('section', { id: id, class: 'section' + (cls ? ' ' + cls : ''), 'aria-labelledby': id + '-title' },
       h('div', { class: 'container section-grid' },
-        h('div', { class: 'section-aside' }, h('h2', { class: 'section-title', id: id + '-title' }, title)),
+        h('div', { class: 'section-aside reveal' }, h('h2', { class: 'section-title', id: id + '-title' }, title), ART.plate(PLATES[id] || 'sparkle')),
         h('div', { class: 'section-body' }, content)));
+  }
+  function nodeLabel(e) {
+    var i = e.icon || '';
+    if (i === 'mobile') return 'Mobile';
+    if (i === 'web') return 'Web';
+    if (i === 'shield' || i === 'lock' || i === 'bug') return 'Security';
+    return String(e.title || '').split(/\s+/)[0];
+  }
+  function artKind(e) {
+    var i = e.icon || '', t = String(e.title || '').toLowerCase();
+    if (i === 'mobile') return 'mobile';
+    if (i === 'web') return 'web';
+    if (i === 'shield' || i === 'lock' || i === 'bug') return 'security';
+    if (/mobile|phone|android|ios|flutter/.test(t)) return 'mobile';
+    if (/web|site|front/.test(t)) return 'web';
+    return 'security';
   }
   function socialLinks(list) {
     if (!list.length) return null;
@@ -110,7 +127,8 @@
           h('div', { class: 'scene', id: 'scene', 'aria-hidden': photo ? null : 'true' },
             h('canvas', { class: 'globe globe-back', id: 'globeBack', 'aria-hidden': 'true' }),
             photo ? h('div', { class: 'portrait' }, h('img', { src: p.photo, alt: 'Portrait of ' + name, width: '400', height: '400', decoding: 'async', fetchpriority: 'high' })) : null,
-            h('canvas', { class: 'globe globe-front', id: 'globeFront', 'aria-hidden': 'true' })))));
+            h('canvas', { class: 'globe globe-front', id: 'globeFront', 'aria-hidden': 'true' })),
+          h('p', { class: 'scene-hint', 'aria-hidden': 'true' }, 'Drag the globe to rotate it'))));
   }
 
   /* ------------------------------------------------------------ sections */
@@ -124,14 +142,15 @@
   }
   function expertiseSection(list) {
     if (!list.length) return null;
-    return section('expertise', 'What I do', h('ul', { class: 'rows' }, list.map(function (e) {
+    return section('expertise', 'What I do', h('div', { class: 'panels' }, list.map(function (e, i) {
       var pts = (e.points || []).filter(Boolean);
-      return h('li', { class: 'row' },
-        h('span', { class: 'row-icon', 'aria-hidden': 'true' }, icon(e.icon || 'code')),
-        h('div', null,
-          h('h3', null, e.title || ''),
-          e.description ? h('p', null, e.description) : null,
-          pts.length ? h('p', { class: 'inline-list' }, pts.join(', ')) : null));
+      var panel = h('article', { class: 'panel tilt3d reveal', dataset: { tilt: '6' } },
+        h('div', { class: 'panel-art pop pop-lg' }, ART.illustration(artKind(e))),
+        h('h3', { class: 'pop' }, e.title || ''),
+        e.description ? h('p', { class: 'pop pop-sm' }, e.description) : null,
+        pts.length ? h('ul', { class: 'panel-list pop pop-sm' }, pts.map(function (t) { return h('li', null, t); })) : null);
+      panel.style.setProperty('--i', String(i));
+      return panel;
     })));
   }
   function skillsSection(list) {
@@ -169,10 +188,10 @@
     var grid = h('div', { class: 'projects', id: 'projectGrid' }, list.map(function (p, i) {
       var img = PF.safeImg(p.image || '');
       var wide = i === 0 && p.featured && list.length > 1;
-      return h('article', { class: 'project tilt3d' + (wide ? ' is-wide' : ''), dataset: { cat: (p.category || '').trim() } },
+      var card = h('article', { class: 'project tilt3d reveal' + (wide ? ' is-wide' : ''), dataset: { cat: (p.category || '').trim() } },
         h('div', { class: 'project-media pop pop-lg' },
           img ? h('img', { src: p.image, alt: '', loading: 'lazy', decoding: 'async', width: '800', height: '500' })
-              : h('div', { class: 'ph', 'aria-hidden': 'true' }, icon(catIcon(p.category)), h('span', null, p.title || '')),
+              : h('canvas', { class: 'cover', 'aria-hidden': 'true', dataset: { seed: p.slug || p.title || String(i), icon: catIcon(p.category) } }),
           p.featured ? h('span', { class: 'badge-featured' }, 'Featured') : null),
         h('div', { class: 'project-body' },
           h('p', { class: 'project-meta pop pop-sm' }, [p.category, p.year].filter(Boolean).join(', ')),
@@ -180,12 +199,14 @@
           p.summary ? h('p', { class: 'summary pop pop-sm' }, p.summary) : null,
           (p.tags || []).filter(Boolean).length ? h('ul', { class: 'tags pop pop-sm' }, p.tags.filter(Boolean).slice(0, 5).map(function (t) { return h('li', { class: 'tag' }, t); })) : null,
           projectLinks(p, 'project-links')));
+      card.style.setProperty('--i', String(i % 4));
+      return card;
     }));
     var filters = cats.length > 1 ? h('div', { class: 'filters', role: 'group', 'aria-label': 'Filter projects by category' },
       ['All'].concat(cats).map(function (c, i) {
         return h('button', { class: 'filter', type: 'button', 'aria-pressed': i === 0 ? 'true' : 'false', 'aria-controls': 'projectGrid', dataset: { cat: c }, onclick: onFilter }, c === 'All' ? 'All projects' : c);
       })) : null;
-    return section('projects', 'Projects', [filters, grid, h('p', { class: 'sr-only', id: 'filterStatus', role: 'status', 'aria-live': 'polite' })]);
+    return section('projects', 'Projects', [filters, grid, h('p', { class: 'sr-only', id: 'filterStatus', role: 'status', 'aria-live': 'polite' })], 'section--band');
   }
   function onFilter(e) {
     var btn = e.currentTarget, cat = btn.dataset.cat;
@@ -202,7 +223,7 @@
     if (!list.length) return null;
     return section('journey', 'Experience', h('ol', { class: 'timeline' }, list.map(function (x) {
       var hl = (x.highlights || []).filter(Boolean);
-      return h('li', { class: 'tl-item' },
+      return h('li', { class: 'tl-item reveal' },
         h('div', { class: 'tl-when' }, dateRange(x.start, x.end)),
         h('div', null,
           h('h3', null, x.role || ''),
@@ -241,7 +262,7 @@
     return section('contact', 'Contact', [
       s.contactIntro ? h('p', { class: 'contact-intro' }, s.contactIntro) : null,
       email ? h('a', { class: 'contact-email', href: 'mailto:' + email }, email) : null,
-      buildForm(email, fs)]);
+      buildForm(email, fs)], 'section--contact');
   }
   function formspreeUrl(u) { return (typeof u === 'string' && /^https:\/\/formspree\.io\/f\/[A-Za-z0-9]{4,20}$/.test(u.trim())) ? u.trim() : ''; }
   function buildForm(email, fs) {
@@ -282,7 +303,9 @@
     return form;
   }
   function footer(p, s, socials) {
-    document.getElementById('footer').replaceChildren(h('div', { class: 'container footer-inner' },
+    document.getElementById('footer').replaceChildren(
+      h('div', { class: 'container' }, h('p', { class: 'wordmark', 'aria-hidden': 'true' }, p.name || '')),
+      h('div', { class: 'container footer-inner' },
       h('div', null, h('p', null, '© ' + new Date().getFullYear() + ' ' + (p.name || '')), s.footerNote ? h('p', { class: 'note' }, s.footerNote) : null),
       socialLinks(socials)));
   }
@@ -328,8 +351,23 @@
     var hero = document.querySelector('.hero');
     if (hero) requestAnimationFrame(function () { requestAnimationFrame(function () { hero.classList.add('is-in'); }); });
     if (globeInst) globeInst.stop();
-    globeInst = FX.globe(document.getElementById('globeBack'), document.getElementById('globeFront'), document.getElementById('scene'));
+    globeInst = FX.globe(document.getElementById('globeBack'), document.getElementById('globeFront'), document.getElementById('scene'),
+      { nodes: visible('expertise').slice(0, 3).map(function (e) { return { label: nodeLabel(e), icon: e.icon || 'sparkle' }; }) });
     FX.scene(document.getElementById('scene'), null, globeInst);
+    if (hero) ART.topo(hero, 11, true);
+    var contact = document.getElementById('contact');
+    if (contact) ART.topo(contact, 29, false);
+    document.querySelectorAll('canvas.cover').forEach(function (c) { ART.cover(c, c.dataset.seed, c.dataset.icon); });
+    // reveals (also start the line-drawing of plates and illustrations)
+    var rv = document.querySelectorAll('.reveal');
+    if (reduced() || !('IntersectionObserver' in window)) rv.forEach(function (e) { e.classList.add('is-in'); });
+    else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) { var t = en.target; t.classList.add('is-in'); io.unobserve(t); setTimeout(function () { t.style.setProperty('--i', '0'); }, 1400); } });
+      }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+      rv.forEach(function (e) { io.observe(e); });
+      observers.push(io);
+    }
     // active nav link
     var links = document.querySelectorAll('#navList a');
     var secIO = new IntersectionObserver(function (entries) {
@@ -481,6 +519,7 @@
     try { fetch('https://' + a.code + '.goatcounter.com/count?' + q, { mode: 'no-cors', credentials: 'omit', keepalive: true, referrerPolicy: 'origin' }).catch(function () {}); } catch (e) { /* */ }
   }
 
+  ART.grain();
   setupChrome();
   load();
 })();

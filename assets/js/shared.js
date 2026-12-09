@@ -134,6 +134,7 @@
     sparkle: ['M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z', 'M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z']
   };
   PF.ICON_NAMES = Object.keys(I);
+  PF.iconPaths = function (name) { return (I[name] || I.sparkle).slice(); };
   PF.icon = function (name, cls) {
     var NS = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(NS, 'svg');
