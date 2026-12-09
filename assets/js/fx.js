@@ -1,7 +1,7 @@
 /*!
  * fx.js — visual effects layer (CSP-safe: only CSSOM, classes and Web Animations; no inline HTML).
- * 3D particle globe, 3D tilt + pop-out cards, magnetic buttons, cursor ring,
- * split-text, FLIP filtering, modal pop-in/out, theme ripple, scroll-linked motion.
+ * 3D particle globe, 3D tilt + pop-out project cards,
+ * FLIP filtering, modal pop-in/out and the theme ripple.
  * Everything degrades to static when prefers-reduced-motion is set.
  */
 (function (g) {
@@ -25,10 +25,12 @@
   }
   function accents() {
     var cs = g.getComputedStyle(root);
+    var light = root.getAttribute('data-theme') === 'light';
+    var lift = function (c) { return light ? c : c.map(function (v) { return Math.round(v + (255 - v) * 0.22); }); };
     return {
-      a: hexToRgb(cs.getPropertyValue('--accent-a')) || [194, 0, 90],
-      b: hexToRgb(cs.getPropertyValue('--accent-b')) || [130, 0, 200],
-      light: root.getAttribute('data-theme') === 'light'
+      a: lift(hexToRgb(cs.getPropertyValue('--accent-a')) || [194, 0, 90]),
+      b: lift(hexToRgb(cs.getPropertyValue('--accent-b')) || [130, 0, 200]),
+      light: light
     };
   }
 
@@ -68,9 +70,9 @@
       return [cx + x1 * R * s, cy + y2 * R * s, z2, s];
     }
     function draw() {
-      var R = Math.min(W, H) * 0.42, cx = W / 2, cy = H / 2;
+      var R = Math.min(W, H) * 0.46, cx = W / 2, cy = H / 2;
       [cb, cf].forEach(function (c) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); });
-      var baseA = col.light ? 0.55 : 0.85;
+      var baseA = col.light ? 0.75 : 0.95;
       for (var i = 0; i < pts.length; i++) {
         var p = pts[i], q = project(p[0], p[1], p[2], R, cx, cy);
         var depth = (q[2] + 1) / 2; // 0 back .. 1 front
@@ -78,7 +80,7 @@
         var ctx = q[2] > 0 ? cf : cb;
         var alpha = q[2] > 0 ? (0.25 + depth * 0.55) * baseA : (0.12 + depth * 0.35) * baseA;
         ctx.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha.toFixed(3) + ')';
-        var rad = (0.7 + depth * 1.5) * q[3];
+        var rad = (1 + depth * 1.9) * q[3];
         ctx.beginPath(); ctx.arc(q[0], q[1], rad, 0, 6.2832); ctx.fill();
       }
       // orbits + satellites
@@ -101,12 +103,7 @@
           var ctx2 = qs[2] > 0 ? cf : cb;
           var al = (1 - tr / 14) * (qs[2] > 0 ? 1 : 0.4);
           ctx2.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + al.toFixed(3) + ')';
-          ctx2.beginPath(); ctx2.arc(qs[0], qs[1], (tr ? 2.2 : 4.2) * qs[3] * (1 - tr / 20), 0, 6.2832); ctx2.fill();
-          if (!tr) {
-            var gr = ctx2.createRadialGradient(qs[0], qs[1], 0, qs[0], qs[1], 16 * qs[3]);
-            gr.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',.55)'); gr.addColorStop(1, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)');
-            ctx2.fillStyle = gr; ctx2.beginPath(); ctx2.arc(qs[0], qs[1], 16 * qs[3], 0, 6.2832); ctx2.fill();
-          }
+          ctx2.beginPath(); ctx2.arc(qs[0], qs[1], (tr ? 1.6 : 3.2) * qs[3] * (1 - tr / 20), 0, 6.2832); ctx2.fill();
         }
       });
     }
@@ -159,7 +156,8 @@
   };
 
   /* ---------------------------------------------------------------- 3D tilt + pop-out (delegated) */
-  FX.tilt = function () {
+  FX.tilt = function (selector) {
+    selector = selector || '.tilt3d';
     var active = null, tgt = { rx: 0, ry: 0 }, cur = { rx: 0, ry: 0 }, raf = 0;
     function apply(el) {
       el.style.setProperty('--rx', cur.rx.toFixed(2) + 'deg');
@@ -178,7 +176,7 @@
     }
     document.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse') return;
-      var el = e.target.closest ? e.target.closest('.c3d') : null;
+      var el = e.target.closest ? e.target.closest(selector) : null;
       if (el !== active) {
         if (active) leave(active);
         active = el; cur.rx = 0; cur.ry = 0;
@@ -187,109 +185,13 @@
       if (!el) return;
       var r = el.getBoundingClientRect();
       var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      el.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
-      el.style.setProperty('--my', (y * 100).toFixed(1) + '%');
       if (FX.reduced() || el.classList.contains('no-tilt')) return;
-      var max = el.dataset.tilt ? Number(el.dataset.tilt) : 9;
+      var max = el.dataset.tilt ? Number(el.dataset.tilt) : 7;
       tgt.rx = (0.5 - y) * max; tgt.ry = (x - 0.5) * max;
       if (!raf) raf = g.requestAnimationFrame(tick);
     }, { passive: true });
     document.addEventListener('pointerleave', function () { if (active) { leave(active); active = null; } });
     g.addEventListener('blur', function () { if (active) { leave(active); active = null; } });
-  };
-
-  /* ---------------------------------------------------------------- magnetic buttons */
-  FX.magnetic = function (selector) {
-    if (!FX.fine()) return;
-    var cur = null;
-    document.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse' || FX.reduced()) return;
-      var el = e.target.closest ? e.target.closest(selector) : null;
-      if (cur && cur !== el) { cur.style.transform = ''; cur.classList.remove('is-magnet'); }
-      cur = el;
-      if (!el) return;
-      var r = el.getBoundingClientRect();
-      var dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-      var k = el.classList.contains('btn') ? 0.28 : 0.35;
-      el.classList.add('is-magnet');
-      el.style.transform = 'translate3d(' + (dx * k).toFixed(1) + 'px,' + (dy * k).toFixed(1) + 'px,0)';
-    }, { passive: true });
-  };
-
-  /* ---------------------------------------------------------------- cursor ring */
-  FX.cursor = function () {
-    if (!FX.fine() || FX.reduced()) return;
-    var ring = document.createElement('div'), dot = document.createElement('div'), label = document.createElement('span');
-    ring.className = 'cursor-ring'; dot.className = 'cursor-dot'; label.className = 'cursor-label';
-    ring.setAttribute('aria-hidden', 'true'); dot.setAttribute('aria-hidden', 'true');
-    ring.appendChild(label); document.body.appendChild(ring); document.body.appendChild(dot);
-    var x = -100, y = -100, rx = -100, ry = -100, raf = 0, shown = false;
-    function tick() {
-      rx = lerp(rx, x, 0.2); ry = lerp(ry, y, 0.2);
-      ring.style.transform = 'translate3d(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px,0)';
-      raf = (Math.abs(rx - x) > 0.1 || Math.abs(ry - y) > 0.1) ? g.requestAnimationFrame(tick) : 0;
-    }
-    document.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      x = e.clientX; y = e.clientY;
-      dot.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
-      if (!shown) { shown = true; ring.classList.add('is-on'); dot.classList.add('is-on'); rx = x; ry = y; }
-      var t = e.target.closest ? e.target : null;
-      var view = t && t.closest('[data-cursor]');
-      var link = t && t.closest('a, button, input, textarea, select, label, [role="button"]');
-      ring.classList.toggle('is-view', !!view);
-      ring.classList.toggle('is-link', !view && !!link);
-      label.textContent = view ? view.getAttribute('data-cursor') : '';
-      if (!raf) raf = g.requestAnimationFrame(tick);
-    }, { passive: true });
-    document.addEventListener('pointerdown', function () { ring.classList.add('is-down'); });
-    document.addEventListener('pointerup', function () { ring.classList.remove('is-down'); });
-    document.documentElement.addEventListener('pointerleave', function () { shown = false; ring.classList.remove('is-on'); dot.classList.remove('is-on'); });
-  };
-
-  /* ---------------------------------------------------------------- split text */
-  // Builds accessible split text: hidden-from-AT visual chars + sr-only original.
-  FX.splitChars = function (el, text, cls) {
-    var vis = document.createElement('span'); vis.setAttribute('aria-hidden', 'true'); vis.className = 'split';
-    var sr = document.createElement('span'); sr.className = 'sr-only'; sr.textContent = text;
-    var i = 0;
-    String(text).split(/(\s+)/).forEach(function (part) {
-      if (!part) return;
-      if (/^\s+$/.test(part)) { vis.appendChild(document.createTextNode(' ')); return; }
-      var w = document.createElement('span'); w.className = 'word';
-      Array.from(part).forEach(function (ch) {
-        var c = document.createElement('span'); c.className = cls || 'char'; c.textContent = ch;
-        c.style.setProperty('--ci', String(i++));
-        w.appendChild(c);
-      });
-      vis.appendChild(w);
-    });
-    el.replaceChildren(sr, vis);
-    return vis;
-  };
-  // Continuous gradient across split characters: give each char the full-width background.
-  FX.gradientChars = function (el) {
-    var chars = el.querySelectorAll('.char');
-    var paint = function () {
-      var w = el.offsetWidth;
-      chars.forEach(function (c) {
-        c.style.setProperty('--bw', w + 'px');
-        c.style.setProperty('--bx', (-c.offsetLeft) + 'px');
-      });
-    };
-    paint();
-    if ('ResizeObserver' in g) new ResizeObserver(paint).observe(el);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
-  };
-  FX.splitWords = function (el, text) {
-    el.replaceChildren();
-    String(text).split(/\s+/).filter(Boolean).forEach(function (word, i, arr) {
-      var w = document.createElement('span'); w.className = 'w';
-      var inner = document.createElement('span'); inner.className = 'wi'; inner.textContent = word;
-      inner.style.setProperty('--wi', String(i));
-      w.appendChild(inner); el.appendChild(w);
-      if (i < arr.length - 1) el.appendChild(document.createTextNode(' '));
-    });
   };
 
   /* ---------------------------------------------------------------- FLIP filter */

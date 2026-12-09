@@ -8,26 +8,66 @@
       "Web App Developer",
       "Cybersecurity Engineer"
     ],
-    "tagline": "I build fast, secure mobile and web apps — and break things (ethically) to make them safer.",
-    "bio": "I'm a developer who cares about **how software is built** and **how it can be attacked**. I design and ship mobile and web applications, then test them the way an attacker would.\n\nThis is starter text — replace it from the admin panel with your own story, what you're working on, and what kind of work you're looking for.",
+    "tagline": "I build mobile and web apps, then test them the way an attacker would.",
+    "bio": "I work across three areas that usually live in separate teams: mobile apps, web apps and security testing. Building and breaking the same kind of software keeps both sides honest. The apps I ship are designed with real attacks in mind, and my security reports come with fixes a developer can actually apply.\n\nThis is starter text. Replace it from the admin panel with your own story, what you're working on now and the kind of work you want next.",
     "photo": "",
     "openToWork": true,
-    "availability": "Open to work",
+    "availability": "Open to new work",
     "location": "Pakistan",
     "email": "raheel.nawaz768@gmail.com",
     "resume": ""
   },
   "socials": [
-    { "id": "s1", "label": "GitHub", "url": "https://github.com/raheel2k4", "icon": "git" },
-    { "id": "s2", "label": "LinkedIn", "url": "https://www.linkedin.com/in/raheel-nawaz-6121b520a/", "icon": "briefcase" },
-    { "id": "s3", "label": "X", "url": "https://x.com/Raheel_Nawaz768", "icon": "at" },
-    { "id": "s4", "label": "Instagram", "url": "https://www.instagram.com/not_raheel_04/", "icon": "camera" },
-    { "id": "s5", "label": "Email", "url": "mailto:raheel.nawaz768@gmail.com", "icon": "mail" }
+    {
+      "id": "s1",
+      "label": "GitHub",
+      "url": "https://github.com/raheel2k4",
+      "icon": "git"
+    },
+    {
+      "id": "s2",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/raheel-nawaz-6121b520a/",
+      "icon": "briefcase"
+    },
+    {
+      "id": "s3",
+      "label": "X",
+      "url": "https://x.com/Raheel_Nawaz768",
+      "icon": "at"
+    },
+    {
+      "id": "s4",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/not_raheel_04/",
+      "icon": "camera"
+    },
+    {
+      "id": "s5",
+      "label": "Email",
+      "url": "mailto:raheel.nawaz768@gmail.com",
+      "icon": "mail"
+    }
   ],
   "stats": [
-    { "id": "st1", "label": "Core areas", "value": 3, "suffix": "" },
-    { "id": "st2", "label": "Sample projects", "value": 3, "suffix": "" },
-    { "id": "st3", "label": "Certifications", "value": 1, "suffix": "" }
+    {
+      "id": "st1",
+      "label": "Core areas",
+      "value": 3,
+      "suffix": ""
+    },
+    {
+      "id": "st2",
+      "label": "Sample projects",
+      "value": 3,
+      "suffix": ""
+    },
+    {
+      "id": "st3",
+      "label": "Certifications",
+      "value": 1,
+      "suffix": ""
+    }
   ],
   "expertise": [
     {
@@ -35,27 +75,71 @@
       "title": "Mobile App Development",
       "icon": "mobile",
       "description": "Cross-platform apps with clean architecture, smooth UI and secure storage.",
-      "points": ["Flutter & Dart", "State management", "API integration", "Play Store releases"]
+      "points": [
+        "Flutter & Dart",
+        "State management",
+        "API integration",
+        "Play Store releases"
+      ]
     },
     {
       "id": "e2",
       "title": "Web App Development",
       "icon": "web",
       "description": "Responsive, accessible web apps — from landing pages to full dashboards.",
-      "points": ["HTML, CSS, JavaScript", "REST APIs", "Databases", "Performance & SEO"]
+      "points": [
+        "HTML, CSS, JavaScript",
+        "REST APIs",
+        "Databases",
+        "Performance & SEO"
+      ]
     },
     {
       "id": "e3",
       "title": "Cybersecurity",
       "icon": "shield",
       "description": "Penetration testing and secure-by-design reviews for web and mobile apps.",
-      "points": ["Web app pentesting", "OWASP Top 10", "Recon & enumeration", "Clear reporting"]
+      "points": [
+        "Web app pentesting",
+        "OWASP Top 10",
+        "Recon & enumeration",
+        "Clear reporting"
+      ]
     }
   ],
   "skills": [
-    { "id": "k1", "group": "Mobile", "items": ["Flutter", "Dart", "Firebase", "Android"] },
-    { "id": "k2", "group": "Web", "items": ["HTML", "CSS", "JavaScript", "REST APIs", "Git"] },
-    { "id": "k3", "group": "Security", "items": ["Metasploit", "Burp Suite", "Nmap", "Linux", "OWASP Top 10"] }
+    {
+      "id": "k1",
+      "group": "Mobile",
+      "items": [
+        "Flutter",
+        "Dart",
+        "Firebase",
+        "Android"
+      ]
+    },
+    {
+      "id": "k2",
+      "group": "Web",
+      "items": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "REST APIs",
+        "Git"
+      ]
+    },
+    {
+      "id": "k3",
+      "group": "Security",
+      "items": [
+        "Metasploit",
+        "Burp Suite",
+        "Nmap",
+        "Linux",
+        "OWASP Top 10"
+      ]
+    }
   ],
   "projects": [
     {
@@ -66,7 +150,10 @@
       "summary": "Starter project — replace it with one of your apps from the admin panel.",
       "description": "Describe the problem, what you built, and the result.\n\n- Key feature one\n- Key feature two\n- What you learned",
       "image": "",
-      "tags": ["Flutter", "Firebase"],
+      "tags": [
+        "Flutter",
+        "Firebase"
+      ],
       "repo": "https://github.com/raheel2k4",
       "demo": "",
       "year": "2026",
@@ -80,7 +167,10 @@
       "summary": "Starter project — a responsive web app placeholder.",
       "description": "Explain the stack, your role and anything you're proud of.",
       "image": "",
-      "tags": ["JavaScript", "REST API"],
+      "tags": [
+        "JavaScript",
+        "REST API"
+      ],
       "repo": "https://github.com/raheel2k4",
       "demo": "",
       "year": "2026",
@@ -94,7 +184,10 @@
       "summary": "Starter project — a pentest lab or tool you built.",
       "description": "Summarise scope, methodology and findings (never publish client-confidential details).",
       "image": "",
-      "tags": ["Burp Suite", "Nmap"],
+      "tags": [
+        "Burp Suite",
+        "Nmap"
+      ],
       "repo": "",
       "demo": "",
       "year": "2026",
@@ -111,7 +204,10 @@
       "start": "2025-01",
       "end": "",
       "summary": "Starter entry — replace it with your real experience.",
-      "highlights": ["What you built or improved", "A measurable result"]
+      "highlights": [
+        "What you built or improved",
+        "A measurable result"
+      ]
     },
     {
       "id": "x2",
@@ -126,7 +222,13 @@
     }
   ],
   "certifications": [
-    { "id": "c1", "name": "Certified Ethical Hacker (CEH)", "issuer": "EC-Council", "date": "", "url": "" }
+    {
+      "id": "c1",
+      "name": "Certified Ethical Hacker (CEH)",
+      "issuer": "EC-Council",
+      "date": "",
+      "url": ""
+    }
   ],
   "writeups": [
     {
@@ -135,7 +237,9 @@
       "title": "Hello, world",
       "date": "2026-12-08",
       "summary": "A starter writeup — edit or hide it from the admin panel.",
-      "tags": ["Intro"],
+      "tags": [
+        "Intro"
+      ],
       "body": "## Welcome\n\nThis writeup supports **Markdown**: *emphasis*, `inline code`, lists, quotes and code blocks.\n\n```bash\nnmap -sV target.local\n```\n\n> Only publish findings you are allowed to share.",
       "url": "",
       "cover": "",
@@ -150,9 +254,14 @@
     "accentB": "#8200c8",
     "defaultTheme": "system",
     "formspree": "",
-    "contactIntro": "Have a project, role or security assessment in mind? Send me a message and I'll get back to you.",
-    "footerNote": "Built with care. No trackers by default.",
-    "analytics": { "enabled": false, "code": "" }
+    "contactIntro": "Tell me about the app you're building or the system you want tested. I usually reply within two days.",
+    "footerNote": "No cookies, no trackers.",
+    "analytics": {
+      "enabled": false,
+      "code": ""
+    }
   },
-  "meta": { "brandHash": "" }
+  "meta": {
+    "brandHash": ""
+  }
 }

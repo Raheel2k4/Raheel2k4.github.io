@@ -312,7 +312,7 @@
     { k: 'name', l: 'Full name', t: 'text', req: 1 }, { k: 'initials', l: 'Initials', t: 'text', hint: 'Used for the logo, favicon and avatar' },
     { k: 'titles', l: 'Rotating job titles (one per line)', t: 'lines', wide: 1 }, { k: 'tagline', l: 'Tagline', t: 'textarea', wide: 1 },
     { k: 'bio', l: 'About text (Markdown)', t: 'markdown', wide: 1 }, { k: 'photo', l: 'Profile photo (leave empty to show initials)', t: 'image', wide: 1, round: 1 },
-    { k: 'openToWork', l: 'Show "Open to work" badge', t: 'checkbox' }, { k: 'availability', l: 'Badge text', t: 'text' },
+    { k: 'openToWork', l: 'Show availability in the hero', t: 'checkbox' }, { k: 'availability', l: 'Availability text', t: 'text', hint: 'e.g. Open to new work' },
     { k: 'location', l: 'Location', t: 'text' }, { k: 'email', l: 'Public email', t: 'email', hint: 'Used for the contact section and mailto fallback' },
     { k: 'resume', l: 'Résumé (PDF)', t: 'pdf', wide: 1 }
   ];
@@ -906,41 +906,53 @@
   }
   function faviconSvg() {
     var s = S.data.settings;
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + s.accentA + '"/><stop offset="1" stop-color="' + s.accentB + '"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#g)"/><text x="32" y="33" text-anchor="middle" dominant-baseline="central" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="' + (initials().length > 2 ? 21 : 27) + '" font-weight="800" fill="#fff">' + esc(initials()) + '</text></svg>\n';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="' + s.accentA + '"/><text x="32" y="33" text-anchor="middle" dominant-baseline="central" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="' + (initials().length > 2 ? 20 : 26) + '" font-weight="800" fill="#fff">' + esc(initials()) + '</text></svg>\n';
   }
-  var FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+  var FONT = 'Bricolage, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+  function fontsReady() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all([document.fonts.load('780 100px Bricolage'), document.fonts.load('450 30px Bricolage')]).catch(function () {});
+  }
+  function setFont(ctx, weight, size, stretch) {
+    ctx.font = weight + ' ' + size + 'px ' + FONT;
+    if ('fontStretch' in ctx) ctx.fontStretch = stretch || 'normal';
+  }
   function canvasBlob(c) { return new Promise(function (r) { c.toBlob(r, 'image/png'); }); }
+  function hexRgb(hx) { var n = parseInt(String(hx).slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   function drawIcon(ctx, x, y, size, radius) {
-    var s = S.data.settings, g = ctx.createLinearGradient(x, y, x + size, y + size);
-    g.addColorStop(0, s.accentA); g.addColorStop(1, s.accentB);
-    ctx.fillStyle = g; ctx.beginPath();
+    ctx.fillStyle = S.data.settings.accentA; ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(x, y, size, size, radius); else ctx.rect(x, y, size, size);
     ctx.fill();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '800 ' + Math.round(size * (initials().length > 2 ? 0.33 : 0.42)) + 'px ' + FONT;
-    ctx.fillText(initials(), x + size / 2, y + size / 2 + size * 0.02);
+    setFont(ctx, 780, Math.round(size * (initials().length > 2 ? 0.36 : 0.46)), 'semi-condensed');
+    ctx.fillText(initials(), x + size / 2, y + size / 2 + size * 0.03);
   }
   function iconPng(size, radius) { var c = document.createElement('canvas'); c.width = c.height = size; drawIcon(c.getContext('2d'), 0, 0, size, radius); return canvasBlob(c); }
   function ogPng() {
-    var p = S.data.profile, s = S.data.settings, W = 1200, H = 630;
+    var p = S.data.profile, s = S.data.settings, W = 1200, H = 630, BG = [23, 17, 29];
     var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
-    x.fillStyle = '#08070f'; x.fillRect(0, 0, W, H);
-    [[120, 60, s.accentA], [1100, 600, s.accentB]].forEach(function (b) {
-      var g = x.createRadialGradient(b[0], b[1], 0, b[0], b[1], 560); g.addColorStop(0, b[2]); g.addColorStop(1, 'rgba(8,7,15,0)');
-      x.globalAlpha = 0.55; x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalAlpha = 1;
-    });
-    x.strokeStyle = 'rgba(255,255,255,0.05)'; x.lineWidth = 1;
-    for (var i = 0; i < W; i += 56) { x.beginPath(); x.moveTo(i + .5, 0); x.lineTo(i + .5, H); x.stroke(); }
-    for (var j = 0; j < H; j += 56) { x.beginPath(); x.moveTo(0, j + .5); x.lineTo(W, j + .5); x.stroke(); }
-    drawIcon(x, 90, 110, 150, 40);
+    x.fillStyle = 'rgb(' + BG.join(',') + ')'; x.fillRect(0, 0, W, H);
+    // dotted globe
+    var A = hexRgb(s.accentA), B = hexRgb(s.accentB), cx = 930, cy = 315, R = 250, N = 520, gold = Math.PI * (3 - Math.sqrt(5)), t = -0.3;
+    for (var i = 0; i < N; i++) {
+      var y = 1 - i / (N - 1) * 2, r = Math.sqrt(1 - y * y), th = gold * i, px = Math.cos(th) * r, z = Math.sin(th) * r;
+      var y2 = y * Math.cos(t) - z * Math.sin(t), z2 = y * Math.sin(t) + z * Math.cos(t), dep = (z2 + 1) / 2, k = (y + 1) / 2, a = 0.25 + dep * 0.7;
+      var col = [0, 1, 2].map(function (j) { return Math.round(BG[j] * (1 - a) + (A[j] * (1 - k) + B[j] * k) * a); });
+      x.fillStyle = 'rgb(' + col.join(',') + ')'; x.beginPath(); x.arc(cx + px * R, cy + y2 * R, 1.2 + dep * 2.6, 0, 6.2832); x.fill();
+    }
     x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-    var name = p.name || 'Portfolio', size = 68;
-    do { x.font = '800 ' + size + 'px ' + FONT; size -= 2; } while (x.measureText(name).width > W - 180 && size > 30);
-    x.fillStyle = '#f3f0fb'; x.fillText(name, 90, 375);
-    var sub = (p.titles || []).slice(0, 3).join(' · ') || s.description || '';
-    size = 30; do { x.font = '500 ' + size + 'px ' + FONT; size -= 1; } while (x.measureText(sub).width > W - 180 && size > 16);
-    x.fillStyle = '#b1acc8'; x.fillText(sub, 90, 435);
-    x.font = '700 26px ' + FONT; x.fillStyle = '#ff7ab3'; x.fillText(siteUrl().replace(/^https:\/\//, '').replace(/\/$/, ''), 90, 540);
+    var words = String(p.name || 'Portfolio').split(/\s+/).filter(Boolean).slice(0, 4);
+    var size = words.length > 3 ? 92 : 118, fy;
+    setFont(x, 780, size, 'condensed');
+    while (size > 48 && words.some(function (w) { return x.measureText(w).width > 560; })) { size -= 4; setFont(x, 780, size, 'condensed'); }
+    var lineH = size * 0.9; fy = 95 + size * 0.85;
+    x.fillStyle = '#efe9f3';
+    words.forEach(function (w) { x.fillText(w, 80, fy); fy += lineH; });
+    var sub = (p.titles || []).filter(Boolean).slice(0, 3).join(', ') || p.tagline || '';
+    var ss = 32; setFont(x, 450, ss);
+    while (ss > 18 && x.measureText(sub).width > 600) { ss -= 1; setFont(x, 450, ss); }
+    x.fillStyle = '#b0a6bb'; x.fillText(sub, 80, fy + 20);
+    setFont(x, 500, 26); x.fillStyle = '#f07aae'; x.fillText(siteUrl().replace(/^https:\/\//, '').replace(/\/$/, ''), 80, 560);
     return canvasBlob(c);
   }
   function blobB64(blob) { return blob.arrayBuffer().then(function (b) { return bytesToB64(new Uint8Array(b)); }); }
@@ -984,7 +996,8 @@
       var binaries = [];
       if (brandChanged) {
         tree.push({ path: CONFIG.imgDir + 'favicon.svg', mode: '100644', type: 'blob', content: faviconSvg() });
-        binaries.push([CONFIG.imgDir + 'og.png', ogPng()], [CONFIG.imgDir + 'apple-touch-icon.png', iconPng(180, 0)], [CONFIG.imgDir + 'icon-512.png', iconPng(512, 112)], [CONFIG.imgDir + 'favicon-32.png', iconPng(32, 7)]);
+        var ready = fontsReady();
+        binaries.push([CONFIG.imgDir + 'og.png', ready.then(ogPng)], [CONFIG.imgDir + 'apple-touch-icon.png', ready.then(function () { return iconPng(180, 0); })], [CONFIG.imgDir + 'icon-512.png', ready.then(function () { return iconPng(512, 112); })], [CONFIG.imgDir + 'favicon-32.png', ready.then(function () { return iconPng(32, 7); })]);
       }
       var refs = referencedPaths();
       Object.keys(S.pending).forEach(function (p) { if (refs[p]) binaries.push([p, Promise.resolve(S.pending[p].blob)]); });
